@@ -8,7 +8,7 @@
 <!--
   GDD TEMPLATE. How to use it: see TEMPLATE.md next to this file.
   FIXED sections (keep the logic, only change numbers): 1.3 Additional mechanics (includes the win screen bonus),
-  2.1 FTUE logic, 5 Remote config, 6 IAP & offers, 7 Live ops.
+  2.1 FTUE logic, 2.2 FTUE Level win logic, 5 Remote config, 6 IAP & offers, 7 Live ops.
   PER GAME sections: everything marked "PER GAME" in the script, plus the hero.
 -->
 
@@ -503,9 +503,10 @@ const SECTIONS=[
     {id:'booster-mechanics',n:'1.5',en:'Boosters',vi:'Công cụ hỗ trợ'}]},
   {id:'ftue--tutorial',n:'2',c:2,en:'FTUE & tutorial',vi:'FTUE & hướng dẫn',subs:[
     {id:'ftue-logic',n:'2.1',en:'FTUE logic',vi:'Cách FTUE hoạt động'},
-    {id:'ftue-steps',n:'2.2',en:'FTUE steps',vi:'Các bước FTUE'},
-    {id:'element-tutorial',n:'2.3',en:'Element tutorial',vi:'Hướng dẫn yếu tố đặc biệt'},
-    {id:'booster-tutorial',n:'2.4',en:'Booster tutorial',vi:'Hướng dẫn công cụ hỗ trợ'}]},
+    {id:'ftue-level-win-logic',n:'2.2',en:'FTUE Level win logic',vi:'Logic thắng màn trong FTUE'},
+    {id:'ftue-steps',n:'2.3',en:'FTUE steps',vi:'Các bước FTUE'},
+    {id:'element-tutorial',n:'2.4',en:'Element tutorial',vi:'Hướng dẫn yếu tố đặc biệt'},
+    {id:'booster-tutorial',n:'2.5',en:'Booster tutorial',vi:'Hướng dẫn công cụ hỗ trợ'}]},
   {id:'object-set--animation',n:'3',c:3,en:'Object set & animation',vi:'Đối tượng & chuyển động',subs:[
     {id:'game-concept',n:'3.1',en:'Game concept',vi:'Ý tưởng game'},
     {id:'core-game-object-concept',n:'3.2',en:'Core game objects',vi:'Đối tượng chính'},
@@ -534,19 +535,13 @@ const UI={
       other:n=>(n===1?'1 match':n+' matches')+' in the Vietnamese version.',switchTo:'Switch to Tiếng Việt',
       tip:'Enter jumps to the next match. Esc clears.',overview:'Overview',wip:'In progress',
       pause:'Pause motion',play:'Play motion',pauseDemo:'Pause demo',playDemo:'Play demo',title:GAME+' GDD',
-      bonus:'Bonus',again:'Swing again',swing:'Swing',next:'Next level',
-      gTap:'Tap Bonus to stop the needle.',gStart:'Tap Swing to start the needle.',
-      gRes:m=>`<strong>×${m}</strong> → ${GBASE} × ${m} = ${GBASE*m} coins. In the game, the rewarded ad plays after a 1-second pause, then the coins fly in.`,
-      gNext:`<strong>${GBASE} coins</strong>. The player skips the bonus and takes the base reward.`},
+},
   vi:{sub:'Tài liệu thiết kế game',search:'Tìm trong tài liệu',searchShort:'Tìm kiếm',contents:'Mục lục',language:'Ngôn ngữ',clear:'Xóa tìm kiếm',
       matches:n=>n+' kết quả',none:q=>`Không tìm thấy “${q}”.`,tryShort:'Hãy thử từ khóa ngắn hơn hoặc từ khác.',
       other:n=>`Có ${n} kết quả trong bản tiếng Anh.`,switchTo:'Chuyển sang English',
       tip:'Nhấn Enter để tới kết quả kế tiếp. Nhấn Esc để xóa.',overview:'Tổng quan',wip:'Đang viết',
       pause:'Dừng chuyển động',play:'Chạy chuyển động',pauseDemo:'Dừng minh họa',playDemo:'Chạy minh họa',title:GAME+' GDD',
-      bonus:'Thưởng thêm',again:'Cho kim chạy lại',swing:'Cho kim chạy',next:'Màn tiếp theo',
-      gTap:'Chạm “Thưởng thêm” để dừng kim.',gStart:'Chạm “Cho kim chạy” để kim bắt đầu lắc.',
-      gRes:m=>`<strong>×${m}</strong> → ${GBASE} × ${m} = ${GBASE*m} xu. Trong game, quảng cáo có thưởng sẽ chạy sau 1 giây, rồi xu bay vào.`,
-      gNext:`<strong>${GBASE} xu</strong>. Người chơi bỏ qua phần thưởng thêm và nhận phần thưởng gốc.`}
+}
 };
 
 /* ---------- animated sketches ----------
@@ -794,57 +789,6 @@ function fieldSVG(label){
   </svg>`;
 }
 
-/* ---------- win-screen bonus gauge ---------- */
-const MULT=[2,3,5,3,2],GX=130,GY=132,GR=112,Gr=60;
-const f1=n=>+(+n).toFixed(1);
-function gaugeSVG(label){
-  const P=(rad,deg)=>{const a=deg*Math.PI/180;return [f1(GX+rad*Math.cos(a)),f1(GY-rad*Math.sin(a))];};
-  let s='';
-  MULT.forEach((m,i)=>{
-    const a1=180-36*i,a2=180-36*(i+1);
-    const [x1,y1]=P(GR,a1),[x2,y2]=P(GR,a2),[x3,y3]=P(Gr,a2),[x4,y4]=P(Gr,a1);
-    s+=`<path class="gseg g${m}" data-seg="${i}" d="M${x1} ${y1}A${GR} ${GR} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${Gr} ${Gr} 0 0 0 ${x4} ${y4}Z"/>`;
-    const [lx,ly]=P((GR+Gr)/2,(a1+a2)/2);
-    s+=`<text class="glab${m===5?' l':''}" x="${lx}" y="${ly}" dy=".35em">×${m}</text>`;
-  });
-  return `<svg viewBox="0 0 260 146" role="img" aria-label="${esc(label)}">${s}
-    <g id="needle"><path class="needle" d="M${GX-4} ${GY}L${GX} ${GY-GR+8}L${GX+4} ${GY}Z"/></g><circle class="hub" cx="${GX}" cy="${GY}" r="10"/>
-    ${pin(12,22,'A')}${pin(GX+28,GY+2,'B')}</svg>`;
-}
-const G={swing:!reduceMotion,th:0,t0:0,raf:0,res:null};
-const PERIOD=1.7,AMP=84;
-const segOf=th=>Math.max(0,Math.min(4,Math.floor((th+90)/36)));
-function gaugeMsg(l){
-  const ui=UI[l];
-  if(G.res==='bonus')return ui.gRes(MULT[segOf(G.th)]);
-  if(G.res==='next')return ui.gNext;
-  return G.swing?ui.gTap:ui.gStart;
-}
-function setNeedle(){const n=document.getElementById('needle');if(n)n.setAttribute('transform',`rotate(${G.th.toFixed(2)} ${GX} ${GY})`);}
-function gaugeTick(ts){
-  if(!G.swing){G.raf=0;return;}
-  if(!G.t0)G.t0=ts;
-  G.th=AMP*Math.sin((ts-G.t0)/1000*Math.PI*2/PERIOD);
-  setNeedle();
-  G.raf=requestAnimationFrame(gaugeTick);
-}
-function startSwing(){
-  const ph=Math.asin(Math.max(-1,Math.min(1,G.th/AMP)));
-  G.t0=performance.now()-ph/(Math.PI*2/PERIOD)*1000;
-  G.swing=true;
-  if(!G.raf)G.raf=requestAnimationFrame(gaugeTick);
-}
-function gaugeUI(){
-  const g=$('#gauge');if(!g)return;
-  const ui=UI[lang];
-  g.classList.toggle('stopped',!G.swing);
-  const on=!G.swing&&G.res==='bonus'?segOf(G.th):-1;
-  $$('.gseg',g).forEach(p=>p.classList.toggle('on',+p.dataset.seg===on));
-  const b=$('#gBonus');if(b)b.textContent=G.swing?ui.bonus:(G.res?ui.again:ui.swing);
-  const r=$('#gRes');if(r)r.innerHTML=gaugeMsg(lang);
-  setNeedle();
-}
-
 /* ---------- page content (English, Vietnamese) ---------- */
 let paused=false;
 function view(l){
@@ -948,14 +892,14 @@ function view(l){
            [t('< 1 hour','< 1 giờ'),'<code>mm:ss</code>','<code>15:12</code>']],'compact')))+
 
     sys(nm('Element unlock progress system','Thanh tiến độ mở khóa yếu tố'),
-      lead(t(`A bar on the Victory screen: levels left until the next element unlocks.`,
-             `Thanh trên màn hình chiến thắng: còn bao nhiêu màn nữa thì mở yếu tố tiếp theo.`))+
+      lead(t(`A banner at the bottom of the Level Complete popup, from level 6: levels left until the next element unlocks.`,
+             `Banner ở dưới màn hình của popup Level Complete, từ màn 6: còn bao nhiêu màn nữa thì mở yếu tố tiếp theo.`))+
       panel(t('UI','Giao diện'),
         `<div class="upm" role="img" data-nosearch aria-label="${esc(t('Sketch of the module: part A is a progress bar filled to 3 of 5, part B is a square icon box at its right end.','Hình minh họa: phần A là thanh tiến độ đang ở mức 3 trên 5, phần B là ô vuông chứa biểu tượng ở đầu bên phải.'))}">
            <div class="upm-w bar"><span class="pinl upm-pin">A</span><div class="upm-bar"><div class="upm-fill"></div><span class="upm-n">3/5</span></div></div>
            <div class="upm-w"><span class="pinl upm-pin">B</span><div class="upm-box">${cap(7,'?')}</div></div>
          </div>
-         <p class="upm-cap">${t('Sketch: the bar after level 7 in the example below.','Minh họa: thanh sau màn 7 trong ví dụ bên dưới.')}</p>
+         <p class="upm-cap">${t('Sketch: the bar after level 12 in the example below.','Minh họa: thanh sau màn 12 trong ví dụ bên dưới.')}</p>
          <ul class="parts">
            <li><span class="pinl" data-nosearch>A</span><span><b>${nm('Progress bar','Thanh tiến độ')}</b><span class="d">${t(
              `Green fill, <code>{current}/{total}</code> centered.`,
@@ -966,56 +910,46 @@ function view(l){
          </ul>`)+
       panel(t('Logic','Cách hoạt động'),
         kv([
-          [t('Shows','Hiện'),t(`Each time the Victory screen opens.`,`Mỗi lần màn hình chiến thắng mở.`)],
-          [t('Hidden','Ẩn'),t(`All elements unlocked: hide the module, re-center the UI.`,`Đã mở hết yếu tố: ẩn phần này, căn giữa lại giao diện.`)],
+          [t('Shows','Hiện'),t(`Each time the Level Complete popup opens, from level 6. Bottom of the screen.`,`Mỗi lần popup Level Complete mở, từ màn 6. Nằm ở dưới màn hình.`)],
+          [t('Hidden','Ẩn'),t(`Levels 1–5: there is no win screen (see 2.2). After the last element unlocks: hidden from the next win screen on, re-center the UI.`,`Màn 1–5: không có màn hình thắng (xem 2.2). Sau khi mở yếu tố cuối cùng: ẩn từ màn hình thắng tiếp theo trở đi, căn giữa lại giao diện.`)],
           [nm('Total','Tổng'),`<code>${t('next unlock level − previous unlock level','màn mở tiếp theo − màn mở trước đó')}</code>`],
           [nm('Current','Hiện tại'),`<code>${t('completed level − previous unlock level + 1','màn vừa xong − màn mở trước đó + 1')}</code>`]
         ]))+
       panel(t('Example','Ví dụ'),
         `<div class="lvgrid">
            <div class="lvrow blk"><span class="lvk">${t('Progress bar shows','Thanh tiến độ hiện')}</span><div class="lvcells">${
-             [5,6,7,8,9].map((n,i)=>`<span class="fr">${i+1}/5<span class="sr"> ${t('after level','sau màn')} ${n}, </span></span>`).join('')}<span></span></div></div>
+             [10,11,12,13,14].map((n,i)=>`<span class="fr">${i+1}/5<span class="sr"> ${t('after level','sau màn')} ${n}, </span></span>`).join('')}<span></span></div></div>
            <div class="lvrow blk"><span class="lvk">${t('Level','Màn')}</span><div class="lvcells">${
-             [5,6,7,8,9,10].map(n=>`<span class="sq">${n}<span class="sr">, </span></span>`).join('')}</div></div>
+             [10,11,12,13,14,15].map(n=>`<span class="sq">${n}<span class="sr">, </span></span>`).join('')}</div></div>
            <div class="lvrow blk"><span class="lvk">${t('New element unlocks','Mở yếu tố mới')}</span><div class="lvcells">${
-             [5,6,7,8,9,10].map(n=>n===5||n===10?`<span class="nw">${t('New','Mới')}<span class="sr"> ${t('at level','ở màn')} ${n}, </span></span>`:'<span></span>').join('')}</div></div>
+             [10,11,12,13,14,15].map(n=>n===10||n===15?`<span class="nw">${t('New','Mới')}<span class="sr"> ${t('at level','ở màn')} ${n}, </span></span>`:'<span></span>').join('')}</div></div>
          </div>`+
-        `<p>${t(`Elements unlock at 5 and 10. After level 7 the bar shows “3/5”.`,`Yếu tố mở ở màn 5 và 10. Sau màn 7 thanh hiện “3/5”.`)}</p>`))+
+        `<p>${t(`Elements unlock at 10 and 15. After level 12 the bar shows “3/5”.`,`Yếu tố mở ở màn 10 và 15. Sau màn 12 thanh hiện “3/5”.`)}</p>`))+
 
     sys(nm('Win screen bonus','Thưởng thêm ở màn hình thắng'),
-      lead(t(`On the Victory screen, a swinging needle picks a multiplier for the level’s coins. The player watches a rewarded ad to get it.`,
-             `Ở màn hình chiến thắng, kim lắc chọn hệ số nhân cho số xu của màn. Người chơi xem quảng cáo có thưởng để nhận.`))+
-      panel(t('Try it','Thử ngay'),
-        `<div class="gauge${G.swing?'':' stopped'}" id="gauge">${gaugeSVG(t('Half-circle bonus gauge with five segments: ×2, ×3, ×5, ×3, ×2, and a needle from the bottom center.','Đồng hồ thưởng hình bán nguyệt gồm năm ô: ×2, ×3, ×5, ×3, ×2, kim nằm ở giữa phía dưới.'))}
-           <p class="gbase">${t(`Base reward: ${GBASE} coins`,`Phần thưởng gốc: ${GBASE} xu`)}</p></div>
-         <div class="gctl" data-nosearch>
-           <span><span class="pinl" aria-hidden="true">C</span><button type="button" class="gbtn primary" id="gBonus">${G.swing?ui.bonus:(G.res?ui.again:ui.swing)}</button></span>
-           <span><span class="pinl" aria-hidden="true">D</span><button type="button" class="gbtn" id="gNext">${ui.next}</button></span>
-         </div>
-         <p class="gres" id="gRes" aria-live="polite" data-nosearch>${gaugeMsg(l)}</p>`,
-        t('Sketch only. Speed and odds are not final.','Chỉ là minh họa. Tốc độ và tỉ lệ chưa chốt.'))+
+      lead(t(`From level 11, the Level Complete popup has 2 buttons: <b>Next Level</b> and <b>Bonus reward</b>. Bonus reward gives ×2 coins after a rewarded ad.`,
+             `Từ màn 11, popup Level Complete có 2 nút: <b>Next Level</b> và <b>Bonus reward</b>. Bonus reward cho ×2 xu sau khi xem quảng cáo có thưởng.`))+
       panel(t('Parts','Thành phần'),
-        `<ul class="parts">
-          <li><span class="pinl" data-nosearch>A</span><span><b>${nm('Bonus gauge','Đồng hồ thưởng')}</b><span class="d">${t(`Half circle: ×2 | ×3 | ×5 | ×3 | ×2.`,`Bán nguyệt: ×2 | ×3 | ×5 | ×3 | ×2.`)}</span></span></li>
-          <li><span class="pinl" data-nosearch>B</span><span><b>${nm('Needle','Kim chỉ')}</b><span class="d">${t(`Swings left and right non-stop.`,`Lắc qua lại liên tục.`)}</span></span></li>
-          <li><span class="pinl" data-nosearch>C</span><span><b>${nm('Bonus button','Nút Thưởng thêm')}</b><span class="d">${t(`Video icon. Stops the needle, plays the ad.`,`Có biểu tượng video. Dừng kim, phát quảng cáo.`)}</span></span></li>
-          <li><span class="pinl" data-nosearch>D</span><span><b>${nm('Next Level button','Nút Màn tiếp theo')}</b><span class="d">${t(`Base reward only.`,`Chỉ nhận thưởng gốc.`)}</span></span></li>
-        </ul>
-        <p class="upm-cap">${t('Placed between the element unlock progress bar and the buttons.','Nằm giữa thanh tiến độ mở khóa yếu tố và các nút.')}</p>`)+
+        kv([
+          [nm('Coin reward','Thưởng xu'),t(`Base reward of the level (<code>level_win_coin</code> = ${GBASE}).`,`Thưởng gốc của màn (<code>level_win_coin</code> = ${GBASE}).`)],
+          [nm('Bonus reward button','Nút Bonus reward'),t(`Video icon and “×2”. Plays a rewarded ad.`,`Có biểu tượng video và “×2”. Phát quảng cáo có thưởng.`)],
+          [nm('Next Level button','Nút Next Level'),t(`Base reward only.`,`Chỉ nhận thưởng gốc.`)]
+        ])+
+        `<p class="upm-cap">${t('The buttons sit above the element unlock progress banner. Levels 6–10 show only Next Level (see 2.2).','Các nút nằm trên banner tiến độ mở khóa yếu tố. Màn 6–10 chỉ có nút Next Level (xem 2.2).')}</p>`)+
       panel(t('Flow','Diễn biến'),ol([
-        t(`Screen opens with the base reward (${GBASE}). Needle swings.`,`Màn hình mở với thưởng gốc (${GBASE}). Kim lắc.`),
-        t(`Tap <b>Bonus</b>: needle stops on the multiplier.`,`Chạm <b>Thưởng thêm</b>: kim dừng ở hệ số nhân.`),
-        t(`1 s pause, then the ad plays.`,`Chờ 1 giây, rồi phát quảng cáo.`),
-        t(`Ad ends: coins × multiplier (×3 → ${GBASE*3}).`,`Hết quảng cáo: xu × hệ số (×3 → ${GBASE*3}).`)
+        t(`Popup opens with the base reward (${GBASE}).`,`Popup mở với thưởng gốc (${GBASE}).`),
+        t(`Tap <b>Bonus reward</b>: the rewarded ad plays.`,`Chạm <b>Bonus reward</b>: quảng cáo có thưởng chạy.`),
+        t(`Ad ends: coins × 2 (${GBASE} → ${GBASE*2}). Then the next level loads.`,`Hết quảng cáo: xu × 2 (${GBASE} → ${GBASE*2}). Sau đó vào màn tiếp theo.`),
+        t(`Tap <b>Next Level</b> instead: base reward (${GBASE}), then the next level loads.`,`Nếu chạm <b>Next Level</b>: nhận thưởng gốc (${GBASE}), rồi vào màn tiếp theo.`)
       ]))+
       panel(t('Edge cases','Trường hợp đặc biệt'),
         table(t('Win screen bonus edge cases','Trường hợp đặc biệt của thưởng thêm'),[t('Case','Trường hợp'),t('Result','Kết quả')],[
           [t('Ad closed early or failed','Quảng cáo tắt sớm hoặc lỗi'),t('Base reward only','Chỉ nhận thưởng gốc')],
-          [t('No ad available','Không có quảng cáo'),t('Bonus button disabled','Nút Thưởng thêm bị mờ')],
-          [t('Daily ad limit reached','Hết lượt quảng cáo trong ngày'),t('Hide gauge and Bonus, re-center','Ẩn đồng hồ và nút Thưởng thêm, căn giữa lại')],
-          [t('1 s pause and ad','1 giây chờ và lúc quảng cáo chạy'),t('All input locked','Khóa mọi thao tác')]
+          [t('No ad available','Không có quảng cáo'),t('Bonus reward button disabled','Nút Bonus reward bị mờ')],
+          [t('Daily ad limit reached','Hết lượt quảng cáo trong ngày'),t('Hide Bonus reward, re-center Next Level','Ẩn nút Bonus reward, căn giữa lại nút Next Level')],
+          [t('While the ad plays','Lúc quảng cáo chạy'),t('All input locked','Khóa mọi thao tác')]
         ],'compact')+
-        `<p class="note">${t(`Swing speed, segment multipliers and the daily ad limit are remote config.`,`Tốc độ kim, hệ số từng ô và giới hạn quảng cáo mỗi ngày nằm trong cấu hình từ xa.`)}</p>`))+
+        `<p class="note">${t(`The multiplier (<code>level_win_ad_multiplier</code>, ×2) and the daily ad limit are remote config.`,`Hệ số nhân (<code>level_win_ad_multiplier</code>, ×2) và giới hạn quảng cáo mỗi ngày nằm trong cấu hình từ xa.`)}</p>`))+
 
     sys(nm('Reward ads slot (RV Slot)','Ô quảng cáo thưởng'),
       lead(t(`Watch a rewarded ad to get one extra slot in the level.`,
@@ -1147,6 +1081,36 @@ function view(l){
        `Các bước đã lưu được bỏ qua khi người chơi thoát rồi vào lại.`)]
   ]);
 
+  /* FIXED: win screen by level */
+  B['ftue-level-win-logic']=table(t('Win screen by level','Màn hình thắng theo màn'),
+      [t('Level','Màn'),t('Win screen','Màn hình thắng'),t('Coin reward','Thưởng xu'),t('Element unlock progress banner','Banner tiến độ mở khóa yếu tố')],
+      [
+        ['1–5',
+         t(`No win screen. Only the text “Excellent!” with confetti. Then the next level loads.`,
+           `Không có màn hình thắng. Chỉ hiện chữ “Excellent!” kèm confetti bắn ra. Sau đó vào màn tiếp theo.`),
+         t(`Added in the background. Not shown to the player.`,
+           `Cộng ẩn cho người chơi, không hiển thị.`),
+         t('No','Không')],
+        ['6–10',
+         t(`The text “Excellent!” with confetti. When the confetti ends, the Level Complete popup opens: coin reward + <b>Next Level</b> button.`,
+           `Chữ “Excellent!” kèm confetti bắn ra. Khi hiệu ứng confetti kết thúc, popup Level Complete hiện ra: thưởng xu + nút <b>Next Level</b>.`),
+         t(`Base reward (<code>level_win_coin</code>).`,
+           `Thưởng gốc (<code>level_win_coin</code>).`),
+         t('Yes, at the bottom of the screen (see 1.3)','Có, ở dưới màn hình (xem 1.3)')],
+        [t('11+','Từ 11'),
+         t(`The text “Excellent!” with confetti. When the confetti ends, the Level Complete popup opens: coin reward + 2 buttons: <b>Next Level</b> and <b>Bonus reward</b>.`,
+           `Chữ “Excellent!” kèm confetti bắn ra. Khi hiệu ứng confetti kết thúc, popup Level Complete hiện ra: thưởng xu + 2 nút: <b>Next Level</b> và <b>Bonus reward</b>.`),
+         t(`Next Level: base reward. Bonus reward: watch a rewarded ad, get ×2 (see 1.3).`,
+           `Next Level: thưởng gốc. Bonus reward: xem quảng cáo có thưởng, nhận ×2 (xem 1.3).`),
+         t('Yes, at the bottom of the screen (see 1.3)','Có, ở dưới màn hình (xem 1.3)')],
+        [t('After the last element unlocks','Sau khi mở yếu tố cuối cùng'),
+         t(`Same as level 11+.`,
+           `Giống màn từ 11 trở đi.`),
+         t(`Same as level 11+.`,
+           `Giống màn từ 11 trở đi.`),
+         t('No, from the next win screen on','Không, từ màn hình thắng tiếp theo trở đi')]
+      ],'wide');
+
   /* PER GAME: the first and last two rows are the same in every project; replace the middle rows */
   B['ftue-steps']=table(t('FTUE steps','Các bước FTUE'),
     [t('Step','Bước'),t('Complete condition','Điều kiện hoàn thành'),t('Highlight','Phần được làm nổi bật'),t('Text box','Nội dung hộp thoại'),t('Progress save','Lưu tiến độ')],
@@ -1185,7 +1149,7 @@ function view(l){
   ];
   B['ftue--tutorial:after']=`<div class="glance">
     <h4>${t('Unlock order at a glance','Thứ tự mở khóa theo màn')}</h4>
-    <p>${t('Sections 2.2 to 2.4 on one line, in level order.','Gom các mục 2.2 đến 2.4 trên một dòng, theo thứ tự màn chơi.')}</p>
+    <p>${t('Sections 2.3 to 2.5 on one line, in level order.','Gom các mục 2.3 đến 2.5 trên một dòng, theo thứ tự màn chơi.')}</p>
     <ol class="timeline">${stops.map(s=>`<li class="${s[2]}"><span class="lv">${t('Level','Màn')} ${s[0]}</span><span class="nm"><a href="#${s[3]}">${s[1]}</a></span><span class="kd">${s[4]||(s[2]==='boost'?t('Booster','Công cụ hỗ trợ'):t('Element','Yếu tố đặc biệt'))}</span></li>`).join('')}</ol>
   </div>`;
 
@@ -1310,10 +1274,10 @@ function view(l){
     [t('Gold Pack','Gói vàng')],
     ['1,000 Gold',pid('coins_1k'),'1,000',dash,dash,dash,'$1.99'],
     ['5,000 Gold',pid('coins_5k'),'5,000',dash,dash,dash,'$4.99'],
-    ['10,000 Gold',pid('coins_10k'),'10,000',dash,dash,dash,'$9.99'],
-    ['25,000 Gold',pid('coins_25k'),'25,000',dash,dash,dash,'$24.99'],
-    ['50,000 Gold',pid('coins_50k'),'50,000',dash,dash,dash,'$49.99'],
-    ['100,000 Gold',pid('coins_100k'),'100,000',dash,dash,dash,'$99.99']
+    ['10,000 Gold',pid('coins_10k'),'10,000',dash,dash,dash,'$8.99'],
+    ['25,000 Gold',pid('coins_25k'),'25,000',dash,dash,dash,'$19.99'],
+    ['50,000 Gold',pid('coins_50k'),'50,000',dash,dash,dash,'$34.99'],
+    ['100,000 Gold',pid('coins_100k'),'100,000',dash,dash,dash,'$69.99']
   ];
   const NUMC={2:1,6:1};
   const packHead=[t('Pack','Gói'),'ID',t('Gold','Vàng'),t('Boosters','Công cụ hỗ trợ'),t('Unlimited lives','Tim vô hạn'),t('Other benefit','Lợi ích khác'),t('Price (USD)','Giá (USD)')];
@@ -1462,7 +1426,7 @@ function view(l){
       [t('Unlock','Mở khóa'),t('From the start','Có ngay từ đầu'),t(`${P.bo3} unlocks`,`Khi mở ${P.bo3}`)],
       [t('Shows when','Khi nào hiện'),t('Lose screen, after 3 fails in a row on the same level (resets on win or skip)','Màn hình thua, sau 3 lần thua liên tiếp cùng một màn (tính lại khi thắng hoặc bỏ qua)'),t(`Restarting a level (lose screen or restart button) with 0 ${P.bo3}, before the level starts`,`Chơi lại một màn (màn hình thua hoặc nút chơi lại) khi có 0 ${P.bo3}, trước khi màn bắt đầu`)],
       [t('Cost','Chi phí'),t('1 rewarded ad or coins (remote config)','1 quảng cáo có thưởng hoặc xu (cấu hình từ xa)'),t('1 rewarded ad','1 quảng cáo có thưởng')],
-      [t('Result','Kết quả'),t('Level counts as done. No coins, no bonus. Counts toward element unlock. No life lost.','Màn tính là đã qua. Không xu, không thưởng thêm. Vẫn tính vào thanh mở khóa yếu tố. Không mất tim.'),t(`Restart with 1 free ${P.bo3} selected. Not from inventory, lost if unused. Restart still costs 1 life.`,`Chơi lại với 1 ${P.bo3} miễn phí đã chọn sẵn. Không trừ kho, mất nếu không dùng. Chơi lại vẫn tốn 1 tim.`)],
+      [t('Result','Kết quả'),t(`Level counts as done. Player still gets the level reward (<code>level_win_coin</code> = ${GBASE} coins). No Bonus reward. Counts toward element unlock. No life lost.`,`Màn tính là đã qua. Người chơi vẫn nhận thưởng qua màn (<code>level_win_coin</code> = ${GBASE} xu). Không có Bonus reward. Vẫn tính vào thanh mở khóa yếu tố. Không mất tim.`),t(`Restart with 1 free ${P.bo3} selected. Not from inventory, lost if unused. Restart still costs 1 life.`,`Chơi lại với 1 ${P.bo3} miễn phí đã chọn sẵn. Không trừ kho, mất nếu không dùng. Chơi lại vẫn tốn 1 tim.`)],
       [t('Daily limit','Giới hạn ngày'),'<code>skip_level_max_per_day</code> = 3','<code>retry_booster_max_per_day</code> = 3'],
       [t('Not allowed','Không áp dụng'),t('First 3 levels','3 màn đầu tiên'),t('First 3 levels','3 màn đầu tiên')],
       [t('Ad fails or closed','Quảng cáo lỗi hoặc bị đóng'),t('No skip, stay on lose screen, not counted','Không bỏ qua, ở lại màn hình thua, không tính lượt'),t('Normal restart, not counted','Chơi lại bình thường, không tính lượt')]
@@ -1751,8 +1715,6 @@ function render(){
   runSearch(false);
   spy();
   startDemos();
-  gaugeUI();
-  if(G.swing&&!G.raf)G.raf=requestAnimationFrame(gaugeTick);
 }
 function setLang(l){
   if(l===lang||(l!=='en'&&l!=='vi'))return;
@@ -1790,12 +1752,6 @@ document.addEventListener('click',e=>{
   }
   const db=tg.closest('.demo-btn');
   if(db){const st=db.closest('.demo')._demo;const on=db.getAttribute('aria-pressed')!=='true';db.setAttribute('aria-pressed',on?'true':'false');db.setAttribute('aria-label',on?UI[lang].playDemo:UI[lang].pauseDemo);if(st){st.user=on;applyDemo(st);}return;}
-  if(tg.closest('#gBonus')){
-    if(G.swing){G.swing=false;G.res='bonus';}
-    else{G.res=null;startSwing();}
-    gaugeUI();return;
-  }
-  if(tg.closest('#gNext')){G.res='next';startSwing();gaugeUI();return;}
   const pb=tg.closest('#pauseBtn');
   if(pb){paused=!paused;$('#field').classList.toggle('paused',paused);pb.textContent=paused?UI[lang].play:UI[lang].pause;return;}
   const lg=tg.closest('.legend button');
