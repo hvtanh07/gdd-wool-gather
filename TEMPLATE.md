@@ -15,7 +15,8 @@ Mở file trong trình duyệt là xem được ngay. Mỗi placeholder hiện t
 | 1.4 Elements | **Theo game** | Một `ent` cho mỗi yếu tố, cộng mục Fail-safe |
 | 1.5 Boosters | **Theo game** | Một `ent` cho mỗi công cụ |
 | 2.1 FTUE logic | Cố định | Giữ nguyên |
-| 2.2–2.4 FTUE steps / tutorials | **Theo game** | Giữ dòng đầu và dòng cuối của 2.2, thay các dòng giữa |
+| 2.2 FTUE Level win logic | Cố định | Giữ nguyên |
+| 2.3–2.5 FTUE steps / tutorials | **Theo game** | Giữ dòng đầu và dòng cuối của 2.3, thay các dòng giữa |
 | 3 Object set & animation | **Theo game** | Concept, bảng màu, chuyển động |
 | 4 SFX & haptics | Một phần | Giữ các dòng UI, thay dòng core/element/booster |
 | 5 Remote config | Cố định | Giữ mọi key, chỉ đổi giá trị |
@@ -32,7 +33,7 @@ Trong script, các chỗ cần sửa đều có ghi chú `/* PER GAME ... */`. C
    - `const PID='game.name'` (tiền tố product ID của mọi gói IAP)
    - `<title>`
    - chữ `[Game name]` trong thanh bên (`.brand`)
-2. Đổi tên yếu tố và công cụ trong `N` và `P`, ở đầu hàm `view()`. Thêm hoặc bớt key cho đúng số lượng. Mọi mục 1.4, 1.5, 2.3, 2.4, 3.3, 3.4 và dòng thứ tự mở khóa đều đọc tên từ đây.
+2. Đổi tên yếu tố và công cụ trong `N` và `P`, ở đầu hàm `view()`. Thêm hoặc bớt key cho đúng số lượng. Mọi mục 1.4, 1.5, 2.4, 2.5, 3.3, 3.4 và dòng thứ tự mở khóa đều đọc tên từ đây.
 3. Điền các mục **Theo game** theo bảng trên. Mỗi đoạn `ph('[…]','[…]')` thay bằng `t('English','Tiếng Việt')`.
 4. Kiểm tra lại các con số ở những mục cố định:
    - giá trị remote config
