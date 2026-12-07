@@ -503,7 +503,7 @@ const SECTIONS=[
     {id:'booster-mechanics',n:'1.5',en:'Boosters',vi:'Công cụ hỗ trợ'}]},
   {id:'ftue--tutorial',n:'2',c:2,en:'FTUE & tutorial',vi:'FTUE & hướng dẫn',subs:[
     {id:'ftue-logic',n:'2.1',en:'FTUE logic',vi:'Cách FTUE hoạt động'},
-    {id:'ftue-level-win-logic',n:'2.2',en:'FTUE Level win logic',vi:'Logic thắng màn trong FTUE'},
+    {id:'ftue-level-win-logic',n:'2.2',en:'FTUE Level win logic',vi:'FTUE Level win logic'},
     {id:'ftue-steps',n:'2.3',en:'FTUE steps',vi:'Các bước FTUE'},
     {id:'element-tutorial',n:'2.4',en:'Element tutorial',vi:'Hướng dẫn yếu tố đặc biệt'},
     {id:'booster-tutorial',n:'2.5',en:'Booster tutorial',vi:'Hướng dẫn công cụ hỗ trợ'}]},
@@ -1709,8 +1709,8 @@ function view(l){
   const day=(title,body)=>`<div class="sub"><h3><span>${title}</span></h3>${body}</div>`;
   B['change-note']=`<p class="sec-intro">${t('Changes made to this GDD, newest day first.','Các thay đổi của tài liệu này, ngày mới nhất ở trên cùng.')}</p>`+
     day(t('6 Dec 2026','06/12/2026'),
-      ent(t('FTUE Level win logic','Logic thắng màn trong FTUE'),ul([
-        t(`New section 2.2 FTUE Level win logic, same as the GDD template. FTUE steps and tutorials move to 2.3–2.5.`,`Thêm mục 2.2 Logic thắng màn trong FTUE, giống GDD template. Các bước FTUE và hướng dẫn chuyển sang 2.3–2.5.`),
+      ent(t('FTUE Level win logic','FTUE Level win logic'),ul([
+        t(`New section 2.2 FTUE Level win logic, same as the GDD template. FTUE steps and tutorials move to 2.3–2.5.`,`Thêm mục 2.2 FTUE Level win logic, giống GDD template. Các bước FTUE và hướng dẫn chuyển sang 2.3–2.5.`),
         t(`Levels 1–5: only “Excellent!” with confetti, coins are added silently. From level 6: “Excellent!” and confetti, then the Level Complete popup when the confetti ends.`,`Màn 1–5: chỉ có chữ “Excellent!” kèm confetti, xu được cộng ẩn. Từ màn 6: “Excellent!” và confetti, khi confetti kết thúc thì hiện popup Level Complete.`),
         t(`Levels 6–10: coin reward + Next Level. From level 11: Next Level + Bonus reward (×2 after a rewarded ad). The swinging-needle gauge is removed.`,`Màn 6–10: thưởng xu + Next Level. Từ màn 11: Next Level + Bonus reward (×2 sau khi xem quảng cáo có thưởng). Bỏ đồng hồ kim lắc.`),
         t(`Element unlock progress banner: bottom of the screen, from level 6. Hidden from the next win screen after the last element unlocks.`,`Banner tiến độ mở khóa yếu tố: ở dưới màn hình, từ màn 6. Ẩn từ màn hình thắng tiếp theo sau khi mở yếu tố cuối cùng.`)
